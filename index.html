@@ -162,6 +162,8 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
 .hint{font-size:13.5px; color:var(--ink-soft)}
 .mode-badge{font-size:11.5px; letter-spacing:.1em; color:var(--blue);
   border:1px solid var(--line); border-radius:999px; padding:3px 11px; background:var(--surface)}
+.community-link{display:inline-block; margin-top:14px; font-size:14.5px; font-weight:600; color:var(--accent); text-decoration:none}
+.community-link:hover{text-decoration:underline}
 .foot{font-size:12.5px; color:var(--ink-soft); border-top:1px solid var(--line); padding-top:14px}
 @media (prefers-reduced-motion: reduce){
   *{transition:none !important; animation:none !important}
@@ -171,9 +173,9 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
 <body>
 <div class="wrap">
   <section id="intro" class="screen">
-    <p class="eyebrow">연애 밸런스 게임 · 20문항</p>
+    <p class="eyebrow">연애 밸런스 게임</p>
     <h1>애인의 MBTI 이상형</h1>
-    <p class="lede">MBTI가 “나는 어떤 사람인가”를 묻는다면, 이 테스트는 “나는 어떤 사람을 견딜 수 있는가”를 묻습니다. 두 상황 중 <b>더 화나는 쪽</b>을 고르면, 당신이 바라는 애인의 네 글자가 나옵니다. 20문항과 40문항 중에 고르세요.</p>
+    <p class="lede">MBTI가 “나는 어떤 사람인가”를 묻는다면, 이 테스트는 “나는 어떤 사람을 견딜 수 있는가”를 묻습니다. 두 상황 중 <b>더 화나는 쪽</b>을 고르면, 당신이 바라는 애인의 네 글자가 나옵니다. 빠른 버전과 정밀 버전 중에 고르세요.</p>
     <ul class="howto">
       <li>두 선택지 모두 짜증납니다. 덜 나쁜 쪽이 아니라 <b>더 화나는 쪽</b>을 고르세요.</li>
       <li>어느 버전이든 축마다 홀수 점이 걸려 있어 동점은 나오지 않습니다.</li>
@@ -183,7 +185,8 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
       <button class="btn-primary" id="startQuick">빠른 테스트 · 20문항</button>
       <button class="btn-line" id="startFull">정밀 테스트 · 40문항</button>
     </div>
-    <p class="hint">정밀 버전은 축마다 문항이 두 배이고, 축의 성격을 가장 선명하게 가르는 핵심 문항 한 개에 2배 가중치가 붙습니다.</p>
+    <p class="hint">정밀 버전은 축마다 문항이 두 배 이상이고, 축의 성격을 가장 선명하게 가르는 핵심 문항 한 개에 2배 가중치가 붙습니다.</p>
+    <a class="community-link" href="community.html">💬 다른 사람들이 올린 밸런스 게임 하러 가기 →</a>
   </section>
 
   <section id="quiz" class="screen" hidden>
@@ -217,9 +220,10 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
     </div>
     <p class="status" id="copyStatus" hidden></p>
     <details class="review">
-      <summary>내가 고른 20개 다시 보기</summary>
+      <summary id="reviewSummary">내가 고른 문항 다시 보기</summary>
       <ol id="reviewList"></ol>
     </details>
+    <a class="community-link" href="community.html">💬 커뮤니티 밸런스 게임에서 다른 사람들과 비교해 보기 →</a>
     <p class="foot">재미로 만든 설문입니다. 네 글자는 상대를 평가하는 기준이 아니라, 내가 무엇을 못 견디는지 알아보는 참고용으로 쓰세요.</p>
   </section>
 </div>
@@ -437,12 +441,16 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
     typeAnti: document.getElementById("typeAnti"),
     axes: document.getElementById("axes"),
     reviewList: document.getElementById("reviewList"),
+    reviewSummary: document.getElementById("reviewSummary"),
     copyBtn: document.getElementById("copyBtn"),
     copyStatus: document.getElementById("copyStatus"),
     retryBtn: document.getElementById("retryBtn")
   };
 
   var CORE = Q.filter(function(q){ return q.core; });
+  // 버튼의 문항 수는 실제 문항 배열 길이에서 가져온다 (문항을 추가해도 손댈 필요 없음)
+  el.startQuick.textContent = "빠른 테스트 · " + CORE.length + "문항";
+  el.startFull.textContent = "정밀 테스트 · " + Q.length + "문항";
   var active = CORE;   // 현재 모드에서 사용하는 문항 목록
   var picks = [];      // "a" | "b"
   var idx = 0;
@@ -495,7 +503,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
     el.typeNick.textContent = info.nick;
     el.typeDesc.textContent = info.desc;
     el.typeWatch.textContent = info.watch;
-    el.typeAnti.textContent = anti + " " + TYPES[anti].nick + " 스타일. 스무 문항에서 당신이 가장 많이 걷어낸 조합입니다.";
+    el.typeAnti.textContent = anti + " " + TYPES[anti].nick + " 스타일. " + active.length + "문항에서 당신이 가장 많이 걷어낸 조합입니다.";
 
     el.axes.innerHTML = "";
     AXES.forEach(function(ax){
@@ -531,6 +539,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer}
     });
 
     el.resultMode.textContent = active.length + "문항 결과";
+    el.reviewSummary.textContent = "내가 고른 " + active.length + "개 다시 보기";
     el.copyStatus.hidden = true;
     show("result");
   }
