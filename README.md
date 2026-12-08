@@ -97,3 +97,24 @@ git push origin main
 ## 참고
 
 재미로 만든 설문입니다. 네 글자는 상대를 평가하는 기준이 아니라, 내가 무엇을 못 견디는지 알아보는 참고용입니다.
+
+## 커뮤니티 밸런스 게임 (`community.html`)
+
+로그인 없는 익명 커뮤니티입니다. 누구나 밸런스 질문을 올리고, A/B 중 **더 화나는 쪽**을 고르면 선택 비율(%)이 보이며, 질문마다 토론 댓글을 남길 수 있습니다.
+
+- 백엔드: `api/` 폴더의 Vercel 서버리스 함수 + Upstash Redis
+- 최초 설정: Vercel 대시보드 → 프로젝트 → **Storage** → **Upstash for Redis**(무료) 생성 후 이 프로젝트에 연결 → 재배포
+  (`KV_REST_API_URL`, `KV_REST_API_TOKEN` 환경 변수가 자동으로 들어갑니다)
+- 중복 투표 방지: 브라우저마다 익명 id를 만들어 질문당 1표
+- 신고: 서로 다른 신고 3건이 쌓이면 자동 숨김
+- 도배 방지: IP당 시간당 질문 5개, 댓글 30개
+- 데이터는 지워지지 않고 계속 쌓입니다. `GET /api/weekly?days=7` 로 최근 1주일 치를 숨김·신고 수와 함께 볼 수 있습니다.
+
+| 경로 | 설명 |
+|---|---|
+| `GET /api/questions?sort=new\|hot&offset=0` | 질문 목록 |
+| `POST /api/questions` | 질문 등록 `{title, a, b, nick}` |
+| `POST /api/vote` | 투표 `{id, side, voter}` |
+| `GET/POST /api/comments` | 토론 댓글 |
+| `POST /api/report` | 신고 `{type: "q"\|"c", id, voter}` |
+| `GET /api/weekly` | 운영자 주간 보고용 |

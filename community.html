@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="누군가 남긴 연애 밸런스 게임에 참여하고, 다른 사람들의 선택 비율을 보며 토론하는 익명 커뮤니티.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%92%8C%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="커뮤니티 밸런스 게임 · 애인의 MBTI 이상형">
+<meta property="og:description" content="둘 다 짜증나는 두 애인, 더 화나는 쪽은? 다른 사람들은 몇 %가 골랐는지 확인하고 토론해 보세요.">
+<meta property="og:image" content="https://jaejunchung.github.io/LoveMBTI/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>커뮤니티 밸런스 게임 · 애인의 MBTI 이상형</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* 레이아웃: 본 테스트와 같은 중앙 640px 단일 컬럼. 카드마다 질문 하나, A/B 버튼 위에 승부예측식 비율 막대. */
+:root{
+  --bg:#F4EFF3; --surface:#FFFFFF; --surface-2:#FBF6F9;
+  --ink:#241C2C; --ink-soft:#6B5F77; --line:#E4D9E3;
+  --accent:#C32F5E; --accent-weak:#F7E1E9; --blue:#4552A8; --blue-weak:#E3E6F6;
+  --shadow:0 1px 2px rgba(36,28,44,.06), 0 8px 24px rgba(36,28,44,.07);
+  --font-display:'Gowun Batang', 'Nanum Myeongjo', serif;
+  --font-body:'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#16121D; --surface:#1F1829; --surface-2:#271F34;
+    --ink:#EFE7F2; --ink-soft:#AC9FB8; --line:#352B44;
+    --accent:#FF7A9C; --accent-weak:#3A2232; --blue:#97A3F5; --blue-weak:#252A4A;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit; color:inherit}
+.wrap{max-width:640px; margin:0 auto; padding:32px max(16px, env(safe-area-inset-left, 0px)) 72px}
+
+.top{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px}
+.back{font-size:14px; color:var(--ink-soft); text-decoration:none}
+.back:hover{color:var(--accent)}
+.eyebrow{font-size:12.5px; letter-spacing:.12em; color:var(--accent); margin:0}
+h1{font-family:var(--font-display); font-size:clamp(28px, 7vw, 36px); line-height:1.25; margin:6px 0 10px}
+.lede{color:var(--ink-soft); margin:0 0 22px}
+.lede b{color:var(--ink)}
+
+.toolbar{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap}
+.tabs{display:flex; gap:6px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:4px}
+.tab{border:0; background:none; padding:6px 16px; border-radius:999px; cursor:pointer; font-size:14px; color:var(--ink-soft)}
+.tab[aria-selected="true"]{background:var(--ink); color:var(--bg)}
+.btn-primary{border:0; background:var(--accent); color:#fff; padding:10px 18px; border-radius:12px; cursor:pointer; font-weight:600; font-size:15px}
+.btn-primary:disabled{opacity:.55; cursor:default}
+.btn-line{border:1px solid var(--line); background:var(--surface); padding:9px 16px; border-radius:12px; cursor:pointer; font-size:14.5px}
+.btn-line:hover{border-color:var(--accent); color:var(--accent)}
+.link{border:0; background:none; padding:0; cursor:pointer; color:var(--ink-soft); font-size:13px}
+.link:hover{color:var(--accent)}
+
+.panel, .card{background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow)}
+.panel{padding:20px; margin-bottom:18px}
+.panel h2{font-family:var(--font-display); font-size:21px; margin:0 0 6px}
+.guide{font-size:13.5px; color:var(--ink-soft); background:var(--surface-2); border-radius:12px; padding:10px 14px; margin:8px 0 14px}
+.guide b{color:var(--ink)}
+label{display:block; font-size:13.5px; font-weight:600; margin:12px 0 5px}
+label .cnt{float:right; font-weight:400; color:var(--ink-soft)}
+input[type=text], textarea{width:100%; border:1px solid var(--line); background:var(--surface-2); border-radius:12px; padding:10px 12px; outline:none}
+input[type=text]:focus, textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical; min-height:72px}
+.row{display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap}
+.row .grow{flex:1; min-width:140px}
+.msg{font-size:13.5px; color:var(--accent); margin:10px 0 0}
+
+.list{display:flex; flex-direction:column; gap:16px}
+.card{padding:20px 18px 14px}
+.card.focus{outline:2px solid var(--accent); outline-offset:2px}
+.c-meta{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-soft); margin-bottom:4px}
+.c-title{font-family:var(--font-display); font-size:20px; line-height:1.4; margin:0 0 2px}
+.c-sub{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px}
+.c-sub b{color:var(--accent)}
+
+/* 승부예측식 비율 막대: 왼쪽 A(파랑) / 오른쪽 B(빨강) */
+.split{display:flex; height:10px; border-radius:999px; overflow:hidden; background:var(--line); margin:0 0 6px}
+.split i{display:block; height:100%; transition:width .5s ease}
+.split .sa{background:var(--blue)} .split .sb{background:var(--accent)}
+.split-label{display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:10px}
+.split-label .la{color:var(--blue)} .split-label .lb{color:var(--accent)}
+
+.vs{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+@media (max-width:480px){ .vs{grid-template-columns:1fr} }
+.opt{position:relative; overflow:hidden; text-align:left; border:1.5px solid var(--line); background:var(--surface-2);
+  border-radius:14px; padding:12px 14px; cursor:pointer; min-height:88px; display:flex; flex-direction:column; gap:6px}
+.opt:hover:not(:disabled){border-color:var(--ink-soft)}
+.opt:disabled{cursor:default}
+.opt .fill{position:absolute; inset:0 auto 0 0; width:0; transition:width .6s ease; z-index:0}
+.opt.a .fill{background:var(--blue-weak)} .opt.b .fill{background:var(--accent-weak)}
+.opt > *:not(.fill){position:relative; z-index:1}
+.opt .k{font-size:12px; font-weight:700; letter-spacing:.08em}
+.opt.a .k{color:var(--blue)} .opt.b .k{color:var(--accent)}
+.opt .t{font-size:14.5px; line-height:1.55}
+.opt .pct{font-size:22px; font-weight:700; line-height:1; margin-top:auto}
+.opt.a .pct{color:var(--blue)} .opt.b .pct{color:var(--accent)}
+.opt.mine.a{border-color:var(--blue)} .opt.mine.b{border-color:var(--accent)}
+.opt .mark{font-size:11.5px; font-weight:600; letter-spacing:0; margin-left:8px}
+.c-foot{display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:13px; color:var(--ink-soft)}
+.c-foot .total b{color:var(--ink)}
+.c-foot .acts{display:flex; gap:14px}
+
+.talk{border-top:1px solid var(--line); margin-top:12px; padding-top:12px}
+.talk ul{list-style:none; padding:0; margin:0 0 12px; display:flex; flex-direction:column; gap:10px}
+.talk li{background:var(--surface-2); border-radius:12px; padding:9px 12px}
+.talk .who{display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--ink-soft)}
+.talk .who b{color:var(--ink); font-weight:600}
+.badge{font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px}
+.badge.a{background:var(--blue-weak); color:var(--blue)} .badge.b{background:var(--accent-weak); color:var(--accent)}
+.talk .txt{font-size:14.5px; white-space:pre-wrap; word-break:break-word; margin-top:2px}
+.talk .who .link{margin-left:auto; font-size:12px}
+.empty{font-size:13.5px; color:var(--ink-soft); text-align:center; padding:6px 0 10px}
+.talk form textarea{min-height:60px}
+.more{display:block; margin:18px auto 0}
+.notice{text-align:center; color:var(--ink-soft); padding:30px 10px}
+.foot{font-size:12.5px; color:var(--ink-soft); margin-top:28px; border-top:1px solid var(--line); padding-top:14px}
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="./">← 이상형 테스트로</a>
+    <p class="eyebrow">익명 · 로그인 없음</p>
+  </div>
+  <h1>커뮤니티 밸런스 게임</h1>
+  <p class="lede">누군가 남긴 두 애인 중 <b>더 화나는 쪽</b>을 골라 보세요. 고르고 나면 다른 사람들은 몇 %가 같은 쪽을 골랐는지 보여드려요. 할 말이 생기면 토론에 남겨 주세요.</p>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-sort="new" aria-selected="true">최신</button>
+      <button class="tab" role="tab" data-sort="hot" aria-selected="false">인기</button>
+    </div>
+    <button class="btn-primary" id="openCompose">+ 질문 올리기</button>
+  </div>
+
+  <form class="panel" id="compose" hidden>
+    <h2>밸런스 질문 올리기</h2>
+    <p class="guide">두 선택지 모두 <b>"이런 애인은 정말 화난다"</b> 싶은 유형으로 적어 주세요. 사람들은 둘 중 <b>더 화나는 쪽</b>을 고르고, 그 반대 성향이 그 사람의 이상형이 됩니다. 한쪽만 너무 나쁘면 재미가 없으니 둘 다 비슷하게 짜증나게!</p>
+    <label for="fTitle">어떤 상황인가요? <span class="cnt" data-for="fTitle"></span></label>
+    <input type="text" id="fTitle" maxlength="40" placeholder="예) 데이트 중 휴대폰 사용" required>
+    <label for="fA">A 유형 <span class="cnt" data-for="fA"></span></label>
+    <input type="text" id="fA" maxlength="120" placeholder="예) 밥 먹는 내내 쇼츠를 보며 혼자 웃는 유형" required>
+    <label for="fB">B 유형 <span class="cnt" data-for="fB"></span></label>
+    <input type="text" id="fB" maxlength="120" placeholder="예) 내가 폰을 잠깐만 봐도 &quot;누구야?&quot; 하고 화면을 들여다보는 유형" required>
+    <div class="row">
+      <input type="text" class="grow" id="fNick" maxlength="12" placeholder="닉네임 (비우면 익명)" aria-label="닉네임">
+      <button type="button" class="btn-line" id="cancelCompose">취소</button>
+      <button type="submit" class="btn-primary" id="submitCompose">올리기</button>
+    </div>
+    <p class="msg" id="composeMsg" hidden></p>
+  </form>
+
+  <div class="list" id="list"></div>
+  <p class="notice" id="notice" hidden></p>
+  <button class="btn-line more" id="more" hidden>더 보기</button>
+
+  <p class="foot">로그인 없이 운영되는 익명 공간입니다. 욕설·비방·개인정보가 담긴 글은 신고해 주세요. 서로 다른 사람의 신고가 3번 쌓이면 자동으로 숨겨집니다. 좋은 질문은 골라서 정밀 테스트에 정식 문항으로 넣을 수도 있어요.</p>
+</div>
+
+<template id="tplCard">
+  <article class="card">
+    <div class="c-meta"><span class="who"></span><span class="when"></span></div>
+    <h2 class="c-title"></h2>
+    <p class="c-sub">둘 중 <b>더 화나는 쪽</b>은?</p>
+    <div class="result" hidden>
+      <div class="split"><i class="sa"></i><i class="sb"></i></div>
+      <div class="split-label"><span class="la"></span><span class="lb"></span></div>
+    </div>
+    <div class="vs">
+      <button class="opt a" data-side="a"><span class="fill"></span><span class="k">A</span><span class="t"></span><span class="pct" hidden></span></button>
+      <button class="opt b" data-side="b"><span class="fill"></span><span class="k">B</span><span class="t"></span><span class="pct" hidden></span></button>
+    </div>
+    <div class="c-foot">
+      <span class="total"></span>
+      <span class="acts">
+        <button class="link toggleTalk"></button>
+        <button class="link share">링크 복사</button>
+        <button class="link reportQ">신고</button>
+      </span>
+    </div>
+    <div class="talk" hidden>
+      <ul></ul>
+      <form>
+        <textarea maxlength="300" placeholder="이 상황, 어떻게 생각하세요? (300자)" required></textarea>
+        <div class="row">
+          <input type="text" class="grow nick" maxlength="12" placeholder="닉네임 (비우면 익명)" aria-label="닉네임">
+          <button type="submit" class="btn-primary">남기기</button>
+        </div>
+        <p class="msg" hidden></p>
+      </form>
+    </div>
+  </article>
+</template>
+
+<script>
+(function(){
+  "use strict";
+
+  // ── 익명 브라우저 id와 내 투표 기록 (localStorage가 막힌 환경에서도 동작하도록 try/catch)
+  var store = {
+    get: function(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  var voter = store.get("lm_voter", null);
+  if (!voter){
+    voter = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    store.set("lm_voter", voter);
+  }
+  var myVotes = store.get("lm_votes", {});
+  var myReports = store.get("lm_reports", {});
+  var nickSaved = store.get("lm_nick", "");
+
+  var $ = function(id){ return document.getElementById(id); };
+  var list = $("list"), notice = $("notice"), more = $("more");
+  var sort = "new", next = 0, loading = false;
+
+  function api(path, body){
+    return fetch(path, body ? {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)
+    } : undefined).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if (!r.ok) throw new Error(j.error || "요청에 실패했어요.");
+        return j;
+      });
+    });
+  }
+
+  function ago(ts){
+    var s = (Date.now() - ts) / 1000;
+    if (s < 60) return "방금";
+    if (s < 3600) return Math.floor(s / 60) + "분 전";
+    if (s < 86400) return Math.floor(s / 3600) + "시간 전";
+    if (s < 86400 * 30) return Math.floor(s / 86400) + "일 전";
+    var d = new Date(ts); return (d.getMonth() + 1) + "월 " + d.getDate() + "일";
+  }
+
+  function pct(va, vb){
+    var t = va + vb; if (!t) return [0, 0];
+    var a = Math.round(va / t * 100); return [a, 100 - a];
+  }
+
+  // ── 카드 그리기
+  function paintVotes(card, q){
+    var mine = myVotes[q.id];
+    var voted = Boolean(mine);
+    var p = pct(q.va, q.vb), total = q.va + q.vb;
+    card.querySelector(".result").hidden = !voted;
+    card.querySelectorAll(".opt").forEach(function(btn){
+      var side = btn.dataset.side, v = side === "a" ? p[0] : p[1];
+      btn.disabled = voted;
+      btn.classList.toggle("mine", mine === side);
+      btn.setAttribute("aria-pressed", mine === side ? "true" : "false");
+      var pctEl = btn.querySelector(".pct");
+      pctEl.hidden = !voted;
+      pctEl.textContent = v + "%";
+      btn.querySelector(".fill").style.width = voted ? v + "%" : "0";
+      var mark = btn.querySelector(".mark");
+      if (mine === side && !mark){
+        mark = document.createElement("span"); mark.className = "mark"; mark.textContent = "✓ 내 선택";
+        btn.querySelector(".k").appendChild(mark);
+      }
+    });
+    if (voted){
+      card.querySelector(".sa").style.width = p[0] + "%";
+      card.querySelector(".sb").style.width = p[1] + "%";
+      card.querySelector(".la").textContent = "A " + p[0] + "%";
+      card.querySelector(".lb").textContent = p[1] + "% B";
+    }
+    card.querySelector(".total").innerHTML = "";
+    var tb = document.createElement("span");
+    if (voted){ tb.innerHTML = "<b></b>명 참여"; tb.querySelector("b").textContent = total.toLocaleString("ko-KR"); }
+    else tb.textContent = "골라야 결과가 보여요";
+    card.querySelector(".total").appendChild(tb);
+  }
+
+  function paintTalkCount(card, q){
+    var open = !card.querySelector(".talk").hidden;
+    card.querySelector(".toggleTalk").textContent = (open ? "토론 접기" : "토론 " + q.cc);
+  }
+
+  function makeComment(c){
+    var li = document.createElement("li");
+    var who = document.createElement("div"); who.className = "who";
+    var b = document.createElement("b"); b.textContent = c.nick; who.appendChild(b);
+    if (c.side){
+      var bd = document.createElement("span"); bd.className = "badge " + c.side;
+      bd.textContent = c.side.toUpperCase() + "가 더 화남"; who.appendChild(bd);
+    }
+    var t = document.createElement("span"); t.textContent = ago(c.ts); who.appendChild(t);
+    var rp = document.createElement("button"); rp.className = "link"; rp.type = "button";
+    var rkey = "c" + c.id;
+    rp.textContent = myReports[rkey] ? "신고함" : "신고"; rp.disabled = Boolean(myReports[rkey]);
+    rp.addEventListener("click", function(){ report("c", c.id, rkey, rp); });
+    who.appendChild(rp);
+    var txt = document.createElement("div"); txt.className = "txt"; txt.textContent = c.text;
+    li.appendChild(who); li.appendChild(txt);
+    return li;
+  }
+
+  function loadTalk(card, q){
+    var ul = card.querySelector(".talk ul");
+    ul.innerHTML = '<li class="empty">불러오는 중…</li>';
+    api("/api/comments?id=" + q.id).then(function(j){
+      ul.innerHTML = "";
+      if (!j.comments.length){ ul.innerHTML = '<li class="empty">아직 토론이 없어요. 첫 마디를 남겨 보세요.</li>'; return; }
+      j.comments.forEach(function(c){ ul.appendChild(makeComment(c)); });
+    }).catch(function(e){ ul.innerHTML = ""; var li = document.createElement("li"); li.className = "empty"; li.textContent = e.message; ul.appendChild(li); });
+  }
+
+  function report(type, id, key, btn){
+    if (myReports[key]) return;
+    if (!window.confirm("이 글을 신고할까요? 서로 다른 신고가 3번 쌓이면 숨겨집니다.")) return;
+    btn.disabled = true;
+    api("/api/report", {type: type, id: id, voter: voter}).then(function(){
+      myReports[key] = 1; store.set("lm_reports", myReports); btn.textContent = "신고함";
+    }).catch(function(e){ btn.disabled = false; window.alert(e.message); });
+  }
+
+  function makeCard(q){
+    var card = $("tplCard").content.firstElementChild.cloneNode(true);
+    card.id = "q" + q.id;
+    card.querySelector(".who").textContent = q.nick;
+    card.querySelector(".when").textContent = ago(q.ts);
+    card.querySelector(".c-title").textContent = q.title;
+    card.querySelector(".opt.a .t").textContent = q.a;
+    card.querySelector(".opt.b .t").textContent = q.b;
+    paintVotes(card, q);
+    paintTalkCount(card, q);
+
+    card.querySelectorAll(".opt").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if (myVotes[q.id]) return;
+        var side = btn.dataset.side;
+        card.querySelectorAll(".opt").forEach(function(b){ b.disabled = true; });
+        api("/api/vote", {id: q.id, side: side, voter: voter}).then(function(j){
+          q.va = j.va; q.vb = j.vb;
+          myVotes[q.id] = side; store.set("lm_votes", myVotes);
+          paintVotes(card, q);
+        }).catch(function(e){
+          card.querySelectorAll(".opt").forEach(function(b){ b.disabled = false; });
+          window.alert(e.message);
+        });
+      });
+    });
+
+    card.querySelector(".toggleTalk").addEventListener("click", function(){
+      var talk = card.querySelector(".talk");
+      talk.hidden = !talk.hidden;
+      paintTalkCount(card, q);
+      if (!talk.hidden) loadTalk(card, q);
+    });
+
+    card.querySelector(".share").addEventListener("click", function(e){
+      var url = location.origin + location.pathname + "#q" + q.id, btn = e.currentTarget;
+      var done = function(){ btn.textContent = "복사됨"; setTimeout(function(){ btn.textContent = "링크 복사"; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function(){ window.prompt("링크를 복사하세요", url); });
+      else window.prompt("링크를 복사하세요", url);
+    });
+
+    var rq = card.querySelector(".reportQ"), rkey = "q" + q.id;
+    if (myReports[rkey]){ rq.textContent = "신고함"; rq.disabled = true; }
+    rq.addEventListener("click", function(){ report("q", q.id, rkey, rq); });
+
+    var form = card.querySelector(".talk form"), msg = form.querySelector(".msg");
+    form.querySelector(".nick").value = nickSaved;
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      var ta = form.querySelector("textarea"), btn = form.querySelector("button[type=submit]");
+      var nick = form.querySelector(".nick").value.trim();
+      btn.disabled = true; msg.hidden = true;
+      api("/api/comments", {id: q.id, text: ta.value, nick: nick, side: myVotes[q.id] || ""}).then(function(j){
+        if (nick !== nickSaved){ nickSaved = nick; store.set("lm_nick", nick); }
+        ta.value = ""; q.cc += 1;
+        var ul = card.querySelector(".talk ul"), empty = ul.querySelector(".empty");
+        if (empty) empty.remove();
+        ul.insertBefore(makeComment(j.comment), ul.firstChild);
+        paintTalkCount(card, q);
+      }).catch(function(err){ msg.textContent = err.message; msg.hidden = false; })
+        .then(function(){ btn.disabled = false; });
+    });
+    return card;
+  }
+
+  // ── 목록 불러오기
+  function load(reset){
+    if (loading) return;
+    loading = true;
+    if (reset){ next = 0; list.innerHTML = ""; }
+    more.hidden = true; notice.hidden = true;
+    api("/api/questions?sort=" + sort + "&offset=" + next).then(function(j){
+      j.questions.forEach(function(q){
+        if (!document.getElementById("q" + q.id)) list.appendChild(makeCard(q));
+      });
+      next = j.next;
+      more.hidden = next === null;
+      if (!list.children.length){
+        notice.textContent = "아직 올라온 질문이 없어요. 첫 번째 밸런스 질문을 올려 보세요!";
+        notice.hidden = false;
+      }
+    }).catch(function(e){
+      notice.textContent = e.message; notice.hidden = false;
+    }).then(function(){ loading = false; });
+  }
+
+  // 공유 링크(#q12)로 들어오면 그 질문을 맨 위에 띄운다
+  function loadFocused(){
+    var m = /^#q(\d+)$/.exec(location.hash);
+    if (!m) return Promise.resolve();
+    return api("/api/questions?id=" + m[1]).then(function(j){
+      var card = makeCard(j.question); card.classList.add("focus");
+      list.insertBefore(card, list.firstChild);
+      card.scrollIntoView({block: "start"});
+    }).catch(function(){});
+  }
+
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.addEventListener("click", function(){
+      if (t.dataset.sort === sort) return;
+      sort = t.dataset.sort;
+      document.querySelectorAll(".tab").forEach(function(x){ x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      load(true);
+    });
+  });
+  more.addEventListener("click", function(){ load(false); });
+
+  // ── 질문 올리기
+  var compose = $("compose"), composeMsg = $("composeMsg");
+  $("fNick").value = nickSaved;
+  $("openCompose").addEventListener("click", function(){ compose.hidden = false; $("fTitle").focus(); });
+  $("cancelCompose").addEventListener("click", function(){ compose.hidden = true; });
+  document.querySelectorAll(".cnt").forEach(function(c){
+    var inp = $(c.dataset.for);
+    var upd = function(){ c.textContent = inp.value.length + "/" + inp.maxLength; };
+    inp.addEventListener("input", upd); upd();
+  });
+  compose.addEventListener("submit", function(e){
+    e.preventDefault();
+    var btn = $("submitCompose"), nick = $("fNick").value.trim();
+    btn.disabled = true; composeMsg.hidden = true;
+    api("/api/questions", {title: $("fTitle").value, a: $("fA").value, b: $("fB").value, nick: nick})
+      .then(function(j){
+        if (nick !== nickSaved){ nickSaved = nick; store.set("lm_nick", nick); }
+        ["fTitle", "fA", "fB"].forEach(function(id){ $(id).value = ""; $(id).dispatchEvent(new Event("input")); });
+        compose.hidden = true; notice.hidden = true;
+        var card = makeCard(j.question); card.classList.add("focus");
+        list.insertBefore(card, list.firstChild);
+        card.scrollIntoView({block: "start", behavior: "smooth"});
+      })
+      .catch(function(err){ composeMsg.textContent = err.message; composeMsg.hidden = false; })
+      .then(function(){ btn.disabled = false; });
+  });
+
+  loadFocused().then(function(){ load(false); });
+})();
+</script>
+<!-- Vercel Web Analytics -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
