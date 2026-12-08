@@ -14,8 +14,9 @@
 
 "use strict";
 
-var URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-var TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// 연결할 때 접두사를 KV(권장)로 두면 KV_REST_API_URL, 기본값 STORAGE로 두면 STORAGE_REST_API_URL 이 생긴다. 둘 다 받는다.
+var URL_ = process.env.KV_REST_API_URL || process.env.STORAGE_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+var TOKEN = process.env.KV_REST_API_TOKEN || process.env.STORAGE_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 
 var HIDE_AT = 3;          // 서로 다른 신고 3건이면 자동으로 숨김
 var LIMITS = {            // 시간당 요청 상한 (IP 기준)
